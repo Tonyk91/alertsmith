@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24"
-          cache-dependency-path: ingester/go.sum
+          cache: false   # no external dependencies, so there is no go.sum to key on
       - name: gofmt
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
       - run: go vet ./...
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24"
-          cache-dependency-path: ingester/go.sum
+          cache: false   # no external dependencies, so there is no go.sum to key on
       - run: pip install -e ".[dev]"
       - name: Regenerate the contract fixture
         run: python evals/gen_contract.py
