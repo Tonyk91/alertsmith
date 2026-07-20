@@ -1,0 +1,622 @@
+[
+  {
+    "doc": {
+      "command_line": "update.exe --silent",
+      "event_id": "edr-155025421",
+      "hostname": "wks-ops-114",
+      "image_file_name": "C:\\Users\\j.park\\AppData\\rundll32.exe",
+      "parent_image_file_name": "C:\\Windows\\explorer.exe",
+      "process_id": 7155,
+      "sha256": "97e90cfd6532dd0397e90cfd6532dd0397e90cfd6532dd0397e90cfd6532dd03",
+      "signature_status": "signed",
+      "target_process": "C:\\Windows\\System32\\lsass.exe",
+      "timestamp": "2026-07-20T06:00:00+00:00",
+      "user_name": "j.park"
+    },
+    "fields": {
+      "file.signature.status": "signed",
+      "host.name": "wks-ops-114",
+      "process.command_line": "update.exe --silent",
+      "process.executable": "C:\\Users\\j.park\\AppData\\rundll32.exe",
+      "process.name": "rundll32.exe",
+      "process.parent.name": "explorer.exe",
+      "process.pid": 7155,
+      "process.target": "C:\\Windows\\System32\\lsass.exe",
+      "user.name": "j.park"
+    },
+    "note": "credential dumping",
+    "source": "falcon-edr"
+  },
+  {
+    "doc": {
+      "command_line": "update.exe --silent",
+      "event_id": "edr-90544041",
+      "hostname": "wks-eng-233",
+      "image_file_name": "C:\\Program Files\\Windows Defender\\MsMpEng.exe",
+      "parent_image_file_name": "C:\\Windows\\explorer.exe",
+      "process_id": 8962,
+      "sha256": "12982c8626f0561112982c8626f0561112982c8626f0561112982c8626f05611",
+      "signature_status": "signed",
+      "target_process": "C:\\Windows\\System32\\lsass.exe",
+      "timestamp": "2026-07-20T06:03:00+00:00",
+      "user_name": "m.osei"
+    },
+    "fields": {
+      "file.signature.status": "signed",
+      "host.name": "wks-eng-233",
+      "process.command_line": "update.exe --silent",
+      "process.executable": "C:\\Program Files\\Windows Defender\\MsMpEng.exe",
+      "process.name": "MsMpEng.exe",
+      "process.parent.name": "explorer.exe",
+      "process.pid": 8962,
+      "process.target": "C:\\Windows\\System32\\lsass.exe",
+      "user.name": "m.osei"
+    },
+    "note": "allowlisted AV touching LSASS \u2014 must not fire",
+    "source": "falcon-edr"
+  },
+  {
+    "doc": {
+      "command_line": "update.exe --silent",
+      "event_id": "edr-316221196",
+      "hostname": "srv-core-01",
+      "image_file_name": "C:\\Users\\m.osei\\Downloads\\report_q3.pdf.exe",
+      "parent_image_file_name": "C:\\Windows\\explorer.exe",
+      "process_id": 2115,
+      "sha256": "d729cb3745c5e21dd729cb3745c5e21dd729cb3745c5e21dd729cb3745c5e21d",
+      "signature_status": "signed",
+      "target_process": "",
+      "timestamp": "2026-07-20T06:06:00+00:00",
+      "user_name": "j.park"
+    },
+    "fields": {
+      "file.signature.status": "signed",
+      "host.name": "srv-core-01",
+      "process.command_line": "update.exe --silent",
+      "process.executable": "C:\\Users\\m.osei\\Downloads\\report_q3.pdf.exe",
+      "process.name": "report_q3.pdf.exe",
+      "process.parent.name": "explorer.exe",
+      "process.pid": 2115,
+      "user.name": "j.park"
+    },
+    "note": "double extension",
+    "source": "falcon-edr"
+  },
+  {
+    "doc": {
+      "command_line": "update.exe --silent",
+      "event_id": "edr-377904456",
+      "hostname": "srv-core-01",
+      "image_file_name": "C:\\Users\\m.osei\\Downloads\\report_q3.pdf",
+      "parent_image_file_name": "C:\\Windows\\explorer.exe",
+      "process_id": 4526,
+      "sha256": "baca9bcfc0bc2c5cbaca9bcfc0bc2c5cbaca9bcfc0bc2c5cbaca9bcfc0bc2c5c",
+      "signature_status": "signed",
+      "target_process": "",
+      "timestamp": "2026-07-20T06:09:00+00:00",
+      "user_name": "a.lindqvist"
+    },
+    "fields": {
+      "file.signature.status": "signed",
+      "host.name": "srv-core-01",
+      "process.command_line": "update.exe --silent",
+      "process.executable": "C:\\Users\\m.osei\\Downloads\\report_q3.pdf",
+      "process.name": "report_q3.pdf",
+      "process.parent.name": "explorer.exe",
+      "process.pid": 4526,
+      "user.name": "a.lindqvist"
+    },
+    "note": "an actual pdf \u2014 must not fire",
+    "source": "falcon-edr"
+  },
+  {
+    "doc": {
+      "actor": {
+        "callerIp": "203.0.113.236",
+        "email": "m.osei@einride-demo.tech"
+      },
+      "applicationName": "login",
+      "events": [
+        {
+          "name": "login_success",
+          "parameters": [
+            {
+              "name": "auth.travel_minutes",
+              "value": 41
+            }
+          ],
+          "type": "login"
+        }
+      ],
+      "id": {
+        "time": "2026-07-20T06:12:00+00:00",
+        "uniqueQualifier": "548208162370"
+      }
+    },
+    "fields": {
+      "auth.travel_minutes": 41,
+      "event.action": "login_success",
+      "event.provider": "login",
+      "source.ip": "203.0.113.236",
+      "user.email": "m.osei@einride-demo.tech",
+      "user.name": "m.osei",
+      "workspace.application": "login"
+    },
+    "note": "41 minutes between distant geographies",
+    "source": "workspace-audit"
+  },
+  {
+    "doc": {
+      "actor": {
+        "callerIp": "203.0.113.236",
+        "email": "a.lindqvist@einride-demo.tech"
+      },
+      "applicationName": "login",
+      "events": [
+        {
+          "name": "login_success",
+          "parameters": [
+            {
+              "name": "auth.travel_minutes",
+              "value": 41
+            },
+            {
+              "name": "user_agent",
+              "value": "einride-corp-vpn/2.1"
+            }
+          ],
+          "type": "login"
+        }
+      ],
+      "id": {
+        "time": "2026-07-20T06:15:00+00:00",
+        "uniqueQualifier": "293627625264"
+      }
+    },
+    "fields": {
+      "auth.travel_minutes": 41,
+      "event.action": "login_success",
+      "event.provider": "login",
+      "source.ip": "203.0.113.236",
+      "user.email": "a.lindqvist@einride-demo.tech",
+      "user.name": "a.lindqvist",
+      "user_agent": "einride-corp-vpn/2.1",
+      "user_agent.original": "einride-corp-vpn/2.1",
+      "workspace.application": "login"
+    },
+    "note": "same shape over corporate VPN \u2014 excluded by filter",
+    "source": "workspace-audit"
+  },
+  {
+    "doc": {
+      "actor": {
+        "callerIp": "203.0.113.42",
+        "email": "j.park@einride-demo.tech"
+      },
+      "applicationName": "login",
+      "events": [
+        {
+          "name": "login_success",
+          "parameters": [
+            {
+              "name": "auth.travel_minutes",
+              "value": 610
+            }
+          ],
+          "type": "login"
+        }
+      ],
+      "id": {
+        "time": "2026-07-20T06:18:00+00:00",
+        "uniqueQualifier": "159272750883"
+      }
+    },
+    "fields": {
+      "auth.travel_minutes": 610,
+      "event.action": "login_success",
+      "event.provider": "login",
+      "source.ip": "203.0.113.42",
+      "user.email": "j.park@einride-demo.tech",
+      "user.name": "j.park",
+      "workspace.application": "login"
+    },
+    "note": "ten hours apart \u2014 a flight, not an impossibility",
+    "source": "workspace-audit"
+  },
+  {
+    "doc": {
+      "actor": {
+        "callerIp": "203.0.113.84",
+        "email": "r.nowak@einride-demo.tech"
+      },
+      "applicationName": "login",
+      "events": [
+        {
+          "name": "login_success",
+          "parameters": [
+            {
+              "name": "auth.travel_minutes",
+              "value": 41
+            }
+          ],
+          "type": "login"
+        }
+      ],
+      "id": {
+        "time": "2026-07-20T07:12:00+00:00",
+        "uniqueQualifier": "250327026129"
+      }
+    },
+    "fields": {
+      "auth.travel_minutes": 41,
+      "event.action": "login_success",
+      "event.provider": "login",
+      "source.ip": "203.0.113.84",
+      "user.email": "r.nowak@einride-demo.tech",
+      "user.name": "r.nowak",
+      "workspace.application": "login"
+    },
+    "note": "41 minutes between distant geographies",
+    "source": "workspace-audit"
+  },
+  {
+    "doc": {
+      "insertId": "ca-113467779",
+      "protoPayload": {
+        "authenticationInfo": {
+          "principalEmail": "svc-backup@einride-demo.iam.gserviceaccount.com"
+        },
+        "methodName": "google.iam.admin.v1.CreateServiceAccountKey",
+        "requestMetadata": {
+          "callerIp": "198.51.100.95"
+        },
+        "resourceName": "projects/einride-demo-prod/serviceAccounts/svc-backup@einride-demo.iam.gserviceaccount.com",
+        "serviceName": "iam.googleapis.com"
+      },
+      "resource": {
+        "labels": {
+          "project_id": "einride-demo-prod"
+        }
+      },
+      "timestamp": "2026-07-20T06:21:00+00:00"
+    },
+    "fields": {
+      "cloud.project": "einride-demo-prod",
+      "cloud.resource": "projects/einride-demo-prod/serviceAccounts/svc-backup@einride-demo.iam.gserviceaccount.com",
+      "event.action": "google.iam.admin.v1.CreateServiceAccountKey",
+      "event.provider": "iam.googleapis.com",
+      "source.ip": "198.51.100.95",
+      "user.email": "svc-backup@einride-demo.iam.gserviceaccount.com",
+      "user.name": "svc-backup"
+    },
+    "note": "downloadable key minted",
+    "source": "cloud-audit-logs"
+  },
+  {
+    "doc": {
+      "insertId": "ca-660130662",
+      "protoPayload": {
+        "authenticationInfo": {
+          "principalEmail": "terraform-ci@einride-demo.iam.gserviceaccount.com"
+        },
+        "methodName": "google.iam.admin.v1.CreateServiceAccountKey",
+        "requestMetadata": {
+          "callerIp": "198.51.100.157"
+        },
+        "resourceName": "projects/einride-demo-prod/serviceAccounts/terraform-ci@einride-demo.iam.gserviceaccount.com",
+        "serviceName": "iam.googleapis.com"
+      },
+      "resource": {
+        "labels": {
+          "project_id": "einride-demo-prod"
+        }
+      },
+      "timestamp": "2026-07-20T06:24:00+00:00"
+    },
+    "fields": {
+      "cloud.project": "einride-demo-prod",
+      "cloud.resource": "projects/einride-demo-prod/serviceAccounts/terraform-ci@einride-demo.iam.gserviceaccount.com",
+      "event.action": "google.iam.admin.v1.CreateServiceAccountKey",
+      "event.provider": "iam.googleapis.com",
+      "source.ip": "198.51.100.157",
+      "user.email": "terraform-ci@einride-demo.iam.gserviceaccount.com",
+      "user.name": "terraform-ci"
+    },
+    "note": "provisioning pipeline \u2014 excluded by filter",
+    "source": "cloud-audit-logs"
+  },
+  {
+    "doc": {
+      "insertId": "ca-793690730",
+      "protoPayload": {
+        "authenticationInfo": {
+          "principalEmail": "a.lindqvist@einride-demo.tech"
+        },
+        "methodName": "google.iam.admin.v1.ListServiceAccountKeys",
+        "requestMetadata": {
+          "callerIp": "198.51.100.120"
+        },
+        "resourceName": "projects/einride-demo-prod/serviceAccounts/a.lindqvist@einride-demo.tech",
+        "serviceName": "iam.googleapis.com"
+      },
+      "resource": {
+        "labels": {
+          "project_id": "einride-demo-prod"
+        }
+      },
+      "timestamp": "2026-07-20T06:27:00+00:00"
+    },
+    "fields": {
+      "cloud.project": "einride-demo-prod",
+      "cloud.resource": "projects/einride-demo-prod/serviceAccounts/a.lindqvist@einride-demo.tech",
+      "event.action": "google.iam.admin.v1.ListServiceAccountKeys",
+      "event.provider": "iam.googleapis.com",
+      "source.ip": "198.51.100.120",
+      "user.email": "a.lindqvist@einride-demo.tech",
+      "user.name": "a.lindqvist"
+    },
+    "note": "listing keys is not exporting one",
+    "source": "cloud-audit-logs"
+  },
+  {
+    "doc": {
+      "insertId": "ca-526760728",
+      "protoPayload": {
+        "authenticationInfo": {
+          "principalEmail": "svc-backup@einride-demo.iam.gserviceaccount.com"
+        },
+        "methodName": "google.iam.admin.v1.CreateServiceAccountKey",
+        "requestMetadata": {
+          "callerIp": "198.51.100.54"
+        },
+        "resourceName": "projects/einride-demo-prod/serviceAccounts/svc-backup@einride-demo.iam.gserviceaccount.com",
+        "serviceName": "iam.googleapis.com"
+      },
+      "resource": {
+        "labels": {
+          "project_id": "einride-demo-prod"
+        }
+      },
+      "timestamp": "2026-07-20T07:21:00+00:00"
+    },
+    "fields": {
+      "cloud.project": "einride-demo-prod",
+      "cloud.resource": "projects/einride-demo-prod/serviceAccounts/svc-backup@einride-demo.iam.gserviceaccount.com",
+      "event.action": "google.iam.admin.v1.CreateServiceAccountKey",
+      "event.provider": "iam.googleapis.com",
+      "source.ip": "198.51.100.54",
+      "user.email": "svc-backup@einride-demo.iam.gserviceaccount.com",
+      "user.name": "svc-backup"
+    },
+    "note": "downloadable key minted",
+    "source": "cloud-audit-logs"
+  },
+  {
+    "doc": {
+      "alert": {
+        "category": "Attempted Administrator Privilege Gain",
+        "signature": "ET SCAN authentication brute force attempt"
+      },
+      "dest_ip": "10.4.0.12",
+      "dest_port": 443,
+      "flow": {
+        "pkts_toserver": 1840
+      },
+      "flow_id": 588583390055405,
+      "proto": "TCP",
+      "src_ip": "203.0.113.94",
+      "timestamp": "2026-07-20T06:30:00+00:00",
+      "tls": {
+        "sni": "login.einride-demo.tech"
+      }
+    },
+    "fields": {
+      "destination.ip": "10.4.0.12",
+      "destination.port": 443,
+      "network.attempts": 1840,
+      "network.protocol": "tcp",
+      "rule.category": "Attempted Administrator Privilege Gain",
+      "rule.name": "ET SCAN authentication brute force attempt",
+      "source.ip": "203.0.113.94",
+      "tls.server_name": "login.einride-demo.tech"
+    },
+    "note": "1840 attempts from an external source",
+    "source": "suricata"
+  },
+  {
+    "doc": {
+      "alert": {
+        "category": "Attempted Administrator Privilege Gain",
+        "signature": "ET SCAN authentication brute force attempt"
+      },
+      "dest_ip": "10.4.0.12",
+      "dest_port": 443,
+      "flow": {
+        "pkts_toserver": 1840
+      },
+      "flow_id": 404162015102308,
+      "proto": "TCP",
+      "src_ip": "10.12.4.52",
+      "timestamp": "2026-07-20T06:33:00+00:00",
+      "tls": {
+        "sni": "login.einride-demo.tech"
+      }
+    },
+    "fields": {
+      "destination.ip": "10.4.0.12",
+      "destination.port": 443,
+      "network.attempts": 1840,
+      "network.protocol": "tcp",
+      "rule.category": "Attempted Administrator Privilege Gain",
+      "rule.name": "ET SCAN authentication brute force attempt",
+      "source.ip": "10.12.4.52",
+      "tls.server_name": "login.einride-demo.tech"
+    },
+    "note": "internal scanner range \u2014 excluded",
+    "source": "suricata"
+  },
+  {
+    "doc": {
+      "alert": {
+        "category": "Attempted Administrator Privilege Gain",
+        "signature": "ET SCAN authentication brute force attempt"
+      },
+      "dest_ip": "10.4.0.12",
+      "dest_port": 443,
+      "flow": {
+        "pkts_toserver": 12
+      },
+      "flow_id": 682998789187391,
+      "proto": "TCP",
+      "src_ip": "203.0.113.175",
+      "timestamp": "2026-07-20T06:36:00+00:00",
+      "tls": {
+        "sni": "login.einride-demo.tech"
+      }
+    },
+    "fields": {
+      "destination.ip": "10.4.0.12",
+      "destination.port": 443,
+      "network.attempts": 12,
+      "network.protocol": "tcp",
+      "rule.category": "Attempted Administrator Privilege Gain",
+      "rule.name": "ET SCAN authentication brute force attempt",
+      "source.ip": "203.0.113.175",
+      "tls.server_name": "login.einride-demo.tech"
+    },
+    "note": "twelve attempts is a typo, not a burst",
+    "source": "suricata"
+  },
+  {
+    "doc": {
+      "alert": {
+        "category": "Attempted Administrator Privilege Gain",
+        "signature": "ET SCAN nmap scripting engine"
+      },
+      "dest_ip": "10.4.0.12",
+      "dest_port": 443,
+      "flow": {
+        "pkts_toserver": 90
+      },
+      "flow_id": 383196421697668,
+      "proto": "TCP",
+      "src_ip": "192.0.2.60",
+      "timestamp": "2026-07-20T06:39:00+00:00",
+      "tls": {
+        "sni": "login.einride-demo.tech"
+      }
+    },
+    "fields": {
+      "destination.ip": "10.4.0.12",
+      "destination.port": 443,
+      "network.attempts": 90,
+      "network.protocol": "tcp",
+      "rule.category": "Attempted Administrator Privilege Gain",
+      "rule.name": "ET SCAN nmap scripting engine",
+      "source.ip": "192.0.2.60",
+      "tls.server_name": "login.einride-demo.tech"
+    },
+    "note": "scan from outside the sanctioned range",
+    "source": "suricata"
+  },
+  {
+    "doc": {
+      "finding": {
+        "category": "ANOMALOUS_EGRESS",
+        "eventTime": "2026-07-20T06:45:00+00:00",
+        "name": "organizations/1/sources/2/findings/954080608213",
+        "resourceName": "//compute.googleapis.com/instances/bastion-eu-1",
+        "severity": "MEDIUM",
+        "sourceProperties": {
+          "baselineBytes": 210000000,
+          "bytesOut": 8400000000
+        }
+      }
+    },
+    "fields": {
+      "cloud.resource": "//compute.googleapis.com/instances/bastion-eu-1",
+      "event.severity": "MEDIUM",
+      "host.name": "bastion-eu-1",
+      "network.bytes_baseline": 210000000,
+      "network.bytes_out": 8400000000,
+      "rule.name": "ANOMALOUS_EGRESS"
+    },
+    "note": "forty times baseline",
+    "source": "gcp-scc"
+  },
+  {
+    "doc": {
+      "finding": {
+        "category": "ANOMALOUS_EGRESS",
+        "eventTime": "2026-07-20T06:48:00+00:00",
+        "name": "organizations/1/sources/2/findings/429219859923",
+        "resourceName": "//compute.googleapis.com/instances/gke-charging-prod-3",
+        "severity": "MEDIUM",
+        "sourceProperties": {
+          "baselineBytes": 210000000,
+          "bytesOut": 180000000
+        }
+      }
+    },
+    "fields": {
+      "cloud.resource": "//compute.googleapis.com/instances/gke-charging-prod-3",
+      "event.severity": "MEDIUM",
+      "host.name": "gke-charging-prod-3",
+      "network.bytes_baseline": 210000000,
+      "network.bytes_out": 180000000,
+      "rule.name": "ANOMALOUS_EGRESS"
+    },
+    "note": "ordinary day",
+    "source": "gcp-scc"
+  },
+  {
+    "doc": {
+      "finding": {
+        "category": "ANOMALOUS_EGRESS",
+        "eventTime": "2026-07-20T07:45:00+00:00",
+        "name": "organizations/1/sources/2/findings/85739827376",
+        "resourceName": "//compute.googleapis.com/instances/wks-ops-114",
+        "severity": "MEDIUM",
+        "sourceProperties": {
+          "baselineBytes": 210000000,
+          "bytesOut": 8400000000
+        }
+      }
+    },
+    "fields": {
+      "cloud.resource": "//compute.googleapis.com/instances/wks-ops-114",
+      "event.severity": "MEDIUM",
+      "host.name": "wks-ops-114",
+      "network.bytes_baseline": 210000000,
+      "network.bytes_out": 8400000000,
+      "rule.name": "ANOMALOUS_EGRESS"
+    },
+    "note": "forty times baseline",
+    "source": "gcp-scc"
+  },
+  {
+    "doc": {
+      "finding": {
+        "category": "ANOMALOUS_EGRESS",
+        "eventTime": "2026-07-20T07:48:00+00:00",
+        "name": "organizations/1/sources/2/findings/310723230321",
+        "resourceName": "//compute.googleapis.com/instances/bastion-eu-1",
+        "severity": "MEDIUM",
+        "sourceProperties": {
+          "baselineBytes": 210000000,
+          "bytesOut": 180000000
+        }
+      }
+    },
+    "fields": {
+      "cloud.resource": "//compute.googleapis.com/instances/bastion-eu-1",
+      "event.severity": "MEDIUM",
+      "host.name": "bastion-eu-1",
+      "network.bytes_baseline": 210000000,
+      "network.bytes_out": 180000000,
+      "rule.name": "ANOMALOUS_EGRESS"
+    },
+    "note": "ordinary day",
+    "source": "gcp-scc"
+  }
+]

@@ -122,6 +122,29 @@ def sig_egress_ratio(alert: Alert) -> float:
     return min(1.0, ratio / 50.0)
 
 
+def sig_asset_exposure(alert: Alert) -> float:
+    """Vulnerability exposure of the alerted asset.
+
+    Deliberately NOT in SIGNALS below. It reads like an obvious ranking input —
+    the same detection on a patched host and on one running a known-exploited
+    version are not the same alert — and it was one, until it was measured:
+
+        with the signal     safe auto-dismissal 12% of queue, recall@50% 74%
+        without it          safe auto-dismissal 28% of queue, recall@50% 74%
+
+    It bought nothing and cost more than half the queue reduction, because host
+    exposure and whether a given detection is real are close to independent. It
+    stays as enrichment — surfaced on the alert and in `exposure_report()`, where
+    it answers "how bad is this if true" — and out of the ranking, which answers
+    the different question "is this true".
+
+    Kept as a function so the measurement above is reproducible: add it back to
+    SIGNALS and rerun `evals/run_eval.py` to see the numbers move.
+    """
+    from .vulns import STORE  # imported here to keep the scorer importable alone
+    return STORE.exposure_score(alert.asset)
+
+
 SIGNALS: dict[str, tuple[Callable[[Alert], float], float]] = {
     "severity": (sig_severity, 1.4),
     "asset_criticality": (sig_asset_criticality, 1.2),

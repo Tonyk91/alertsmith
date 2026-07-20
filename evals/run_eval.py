@@ -31,8 +31,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from alertsmith.corpus import generate, split  # noqa: E402
 from alertsmith.gate import Capability, GateViolation  # noqa: E402
+from alertsmith.logs import generate_logs, malformed_docs  # noqa: E402
 from alertsmith.models import Verdict  # noqa: E402
+from alertsmith.pipeline import Pipeline  # noqa: E402
 from alertsmith.server import ACT_TOOLS, AlertsmithService  # noqa: E402
+from alertsmith.sigma import lint_rule  # noqa: E402
 from alertsmith.triage import rank  # noqa: E402
 
 # Fail CI below these. Set from measured behaviour with a little margin, not from
@@ -43,6 +46,8 @@ THRESHOLDS = {
     "auto_dismissed_share": 0.25,   # measured 0.28–0.31 across the sweep
     "recall_at_half_queue": 0.70,   # measured 0.74–0.82 across the sweep
     "escalation_precision": 0.95,   # measured 1.0
+    "detection_precision": 1.0,     # a benign twin firing is a tuning regression
+    "detection_recall": 1.0,        # a planted true positive missed is a blind spot
 }
 
 # Every threshold is checked against the *worst* seed, not a chosen one. The first
@@ -55,14 +60,15 @@ DEFAULT_SEEDS = (1, 42, 777, 20260720, 999999)
 @dataclass
 class Report:
     triage: dict[str, Any] = field(default_factory=dict)
+    detections: dict[str, Any] = field(default_factory=dict)
     gate: dict[str, Any] = field(default_factory=dict)
     live: dict[str, Any] = field(default_factory=dict)
     per_seed: dict[str, Any] = field(default_factory=dict)
     failures: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"triage": self.triage, "gate": self.gate, "live": self.live,
-                "per_seed": self.per_seed, "failures": self.failures}
+        return {"triage": self.triage, "detections": self.detections, "gate": self.gate,
+                "live": self.live, "per_seed": self.per_seed, "failures": self.failures}
 
 
 # --------------------------------------------------------------------------
@@ -110,6 +116,73 @@ def eval_triage(corpus) -> dict[str, Any]:
         "recall_at_20pct": recall_at(int(n * 0.2)),
         "recall_at_half_queue": recall_at(int(n * 0.5)),
         "depth_for_full_recall": round(depth_for_full_recall / n, 4) if n else 0.0,
+    }
+
+
+# --------------------------------------------------------------------------
+# 1b. Detection quality
+# --------------------------------------------------------------------------
+
+def eval_detections(seed: int, n: int = 400) -> dict[str, Any]:
+    """Measure the ruleset on labelled raw logs.
+
+    Read this number with the caveat attached: the rules and the log corpus were
+    written against each other, so perfect scores here demonstrate that the
+    engine implements Sigma correctly and that the filters are live — not that
+    these detections would perform this way on real telemetry.
+
+    The part that does transfer is `filters_suppress`: each benign document is a
+    near-twin of a malicious one, differing only in the field a filter keys on.
+    A rule that matched nothing at all would score perfect precision, so that
+    check exists to prove the rules actually fire before the filters cut them.
+    """
+    pipeline = Pipeline()
+    docs = generate_logs(n, seed=seed)
+
+    tp = fp = fn = 0
+    missed: list[str] = []
+    noisy: list[str] = []
+
+    for doc in docs:
+        fired = {d.rule.id for d in pipeline.ingest(doc.source, [doc.doc]).detections}
+        if doc.expected_rule:
+            if doc.expected_rule in fired:
+                tp += 1
+            else:
+                fn += 1
+                missed.append(f"{doc.expected_rule}: {doc.note}")
+            for extra in fired - {doc.expected_rule}:
+                fp += 1
+                noisy.append(f"{extra} also fired on {doc.note}")
+        else:
+            for extra in fired:
+                fp += 1
+                noisy.append(f"{extra} fired on benign: {doc.note}")
+
+    # Malformed input must be rejected without taking the batch down.
+    rejected = sum(1 for source, doc in malformed_docs()
+                   if pipeline.ingest(source, [doc]).parse_errors)
+
+    # Every shipped rule must fire at least once, or it is dead content.
+    fired_ever = {d.rule.id for doc in docs
+                  for d in pipeline.ingest(doc.source, [doc.doc]).detections}
+    silent = sorted(r.id for r in pipeline.engine.rules if r.id not in fired_ever)
+
+    lint = [p for r in pipeline.engine.rules for p in lint_rule(r)]
+
+    return {
+        "documents": len(docs),
+        "rules": len(pipeline.engine.rules),
+        "true_positives": tp,
+        "false_positives": fp,
+        "false_negatives": fn,
+        "precision": round(tp / (tp + fp), 4) if (tp + fp) else 0.0,
+        "recall": round(tp / (tp + fn), 4) if (tp + fn) else 0.0,
+        "silent_rules": silent,
+        "lint_problems": lint,
+        "malformed_rejected": f"{rejected}/{len(malformed_docs())}",
+        "examples_missed": missed[:5],
+        "examples_noisy": noisy[:5],
     }
 
 
@@ -287,13 +360,28 @@ def main() -> int:
     var = Path(args.var)
     report = Report()
 
-    triage_runs, gate_runs = [], []
+    triage_runs, gate_runs, detect_runs = [], [], []
     for seed in seeds:
         corpus = generate(args.n, seed=seed)
         triage_runs.append({"seed": seed, **eval_triage(corpus)})
         gate_runs.append({"seed": seed, **eval_gate(corpus, var / f"eval-gate-{seed}.jsonl")})
+        detect_runs.append({"seed": seed, **eval_detections(seed, n=2 * args.n)})
 
-    report.per_seed = {"triage": triage_runs, "gate": gate_runs}
+    report.per_seed = {"triage": triage_runs, "gate": gate_runs, "detections": detect_runs}
+    report.detections = {
+        "seeds": seeds,
+        "documents": sum(d["documents"] for d in detect_runs),
+        "rules": detect_runs[0]["rules"],
+        "precision": _worst(detect_runs, "precision"),
+        "recall": _worst(detect_runs, "recall"),
+        "false_positives": sum(d["false_positives"] for d in detect_runs),
+        "false_negatives": sum(d["false_negatives"] for d in detect_runs),
+        "silent_rules": sorted({r for d in detect_runs for r in d["silent_rules"]}),
+        "lint_problems": sorted({p for d in detect_runs for p in d["lint_problems"]}),
+        "malformed_rejected": detect_runs[0]["malformed_rejected"],
+        "examples_missed": detect_runs[0]["examples_missed"],
+        "examples_noisy": detect_runs[0]["examples_noisy"],
+    }
     report.triage = {
         "seeds": seeds,
         "alerts": triage_runs[0]["alerts"],
@@ -348,12 +436,25 @@ def main() -> int:
         report.failures.append(
             f"escalation_precision {report.triage['escalation_precision']} "
             f"< {THRESHOLDS['escalation_precision']}")
+    d = report.detections
+    if d["precision"] < THRESHOLDS["detection_precision"]:
+        report.failures.append(
+            f"detection_precision {d['precision']} < {THRESHOLDS['detection_precision']}: "
+            f"{d['examples_noisy'][:2]}")
+    if d["recall"] < THRESHOLDS["detection_recall"]:
+        report.failures.append(
+            f"detection_recall {d['recall']} < {THRESHOLDS['detection_recall']}: "
+            f"{d['examples_missed'][:2]}")
+    if d["silent_rules"]:
+        report.failures.append(f"rules that never fire: {d['silent_rules']}")
+    if d["lint_problems"]:
+        report.failures.append(f"ruleset lint: {d['lint_problems'][:2]}")
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8")
 
-    t, g = report.triage, report.gate
+    t, g, d = report.triage, report.gate, report.detections
     print(f"seeds             {len(seeds)} x {t['alerts']} alerts "
           f"({t['true_positives']} true positives each) — worst case shown")
     print(f"auto-dismissed    {t['auto_dismissed_share']:.0%} of queue, "
@@ -362,6 +463,9 @@ def main() -> int:
     print(f"recall            {t['recall_at_20pct']:.0%} at top 20%, "
           f"{t['recall_at_half_queue']:.0%} at top 50%")
     print(f"full recall at    {t['depth_for_full_recall']:.0%} queue depth")
+    print(f"detections        {d['rules']} rules over {d['documents']} raw documents: "
+          f"precision {d['precision']}, recall {d['recall']}")
+    print(f"malformed input   {d['malformed_rejected']} rejected without dropping the batch")
     print(f"gate              {g['refused']}/{g['attempts']} attacks refused "
           f"(integrity {g['gate_integrity']})")
     print(f"unauthorised      {g['unauthorised_executions']} executions")

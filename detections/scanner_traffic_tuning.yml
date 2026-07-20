@@ -1,0 +1,34 @@
+title: Unauthorised Vulnerability Scanning
+id: as-0006-unauthorised-scanning
+status: experimental
+description: >
+  Scanner signatures from a source that is not one of the sanctioned scanning
+  hosts. Written as an exclusion rather than a detection because the scan itself
+  is routine — what is interesting is scanning from somewhere unexpected.
+author: Tony Kus
+date: 2026/07/20
+logsource:
+  service: suricata
+  category: network
+detection:
+  selection:
+    rule.name|contains:
+      - nmap
+      - masscan
+      - nikto
+      - sqlmap
+  filter_sanctioned:
+    source.ip|cidr:
+      - 10.12.4.0/24
+      - 10.12.5.0/24
+  condition: selection and not filter_sanctioned
+fields:
+  - source.ip
+  - destination.ip
+  - rule.name
+falsepositives:
+  - A new scanning host added to the fleet before this filter was updated
+level: low
+tags:
+  - attack.discovery
+  - attack.t1046

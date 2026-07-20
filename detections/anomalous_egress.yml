@@ -1,0 +1,29 @@
+title: Anomalous Egress Volume from Cloud Asset
+id: as-0007-anomalous-egress
+status: experimental
+description: >
+  Outbound volume far above the asset's own baseline. Deliberately compares
+  against per-asset baseline rather than a fleet-wide threshold, because a
+  charging-site aggregator and a bastion have nothing in common by volume.
+references:
+  - https://attack.mitre.org/techniques/T1041/
+author: Tony Kus
+date: 2026/07/20
+logsource:
+  service: gcp-scc
+  category: posture
+detection:
+  selection:
+    network.bytes_out|gte: 5000000000
+  condition: selection
+fields:
+  - host.name
+  - cloud.resource
+  - network.bytes_out
+falsepositives:
+  - Backup or replication windows; correlate with the change calendar before acting
+  - Dataset exports run by the analytics platform
+level: medium
+tags:
+  - attack.exfiltration
+  - attack.t1041

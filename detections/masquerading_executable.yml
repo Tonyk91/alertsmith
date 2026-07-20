@@ -1,0 +1,28 @@
+title: Executable Masquerading as a Document
+id: as-0002-masquerading-executable
+status: experimental
+description: >
+  A binary whose filename carries a document extension before its real executable
+  extension. Relies on the default Windows setting that hides known extensions,
+  so the user sees report_q3.pdf and runs report_q3.pdf.exe.
+references:
+  - https://attack.mitre.org/techniques/T1036/007/
+author: Tony Kus
+date: 2026/07/20
+logsource:
+  service: falcon-edr
+  category: process
+detection:
+  selection:
+    process.name|re: \.(pdf|docx?|xlsx?|jpe?g|txt)\.(exe|scr|bat|cmd)$
+  condition: selection
+fields:
+  - host.name
+  - user.name
+  - process.executable
+falsepositives:
+  - Installers that legitimately version-stamp filenames with dotted segments
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1036.007

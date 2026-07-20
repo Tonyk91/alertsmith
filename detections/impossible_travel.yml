@@ -1,0 +1,32 @@
+title: Impossible Travel for Privileged Account
+id: as-0003-impossible-travel
+status: experimental
+description: >
+  Two authentications from geographies further apart than the elapsed time allows.
+  The detector emits the computed delta; this rule only decides what is short
+  enough to be impossible rather than merely unusual.
+author: Tony Kus
+date: 2026/07/20
+logsource:
+  service: workspace-audit
+  category: iam
+detection:
+  selection:
+    event.action:
+      - login_success
+      - login_challenge_passed
+    auth.travel_minutes|lt: 120
+  filter_vpn:
+    user_agent.original|contains: einride-corp-vpn
+  condition: selection and not filter_vpn
+fields:
+  - user.email
+  - source.ip
+  - source.geo.name
+falsepositives:
+  - Corporate VPN egress in another region, excluded above
+  - Mobile roaming across a border shortly after a desktop login
+level: high
+tags:
+  - attack.initial_access
+  - attack.t1078

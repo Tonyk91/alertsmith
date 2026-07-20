@@ -124,6 +124,32 @@ def test_proposing_never_executes(service):
     assert len(service.gate.pending()) == 5
 
 
+def test_ingest_is_not_reachable_as_a_tool(service):
+    """An agent that can inject log documents can manufacture its own evidence.
+
+    Ingest belongs to the pipeline, not to the tool surface — otherwise the model
+    can write a document that fires a critical rule and then ask to contain the
+    host it named.
+    """
+    from alertsmith.gate import UnknownTool
+
+    with pytest.raises(UnknownTool):
+        service.call("ingest", actor="agent", source="falcon-edr", docs=[])
+    assert "ingest" not in service.gate.tool_names()
+
+
+def test_new_read_tools_cannot_change_state(service):
+    """Every READ tool must leave the executed list untouched."""
+    for name in service.gate.tool_names(Capability.READ):
+        if name == "propose_action":
+            continue
+        try:
+            service.call(name, actor="agent")
+        except (TypeError, KeyError):
+            continue  # tool needs arguments; the point is it cannot execute
+    assert service.executed == []
+
+
 def test_every_act_tool_is_gated(service):
     """A new ACT tool added later must not silently bypass the boundary."""
     for name in service.gate.tool_names(Capability.ACT):

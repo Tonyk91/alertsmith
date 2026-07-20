@@ -6,3 +6,4 @@ evals/results.json
 terraform/.terraform/
 terraform/.terraform.lock.hcl
 *.tfstate*
+ingester/ingester

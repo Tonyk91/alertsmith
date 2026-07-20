@@ -1,0 +1,38 @@
+title: Unsigned Binary Executed from User Download Directory
+id: as-0008-unsigned-binary
+status: experimental
+description: >
+  Unsigned code running out of a download path. On an engineering fleet this is
+  common enough that it is deliberately low and exists to enrich other signals
+  rather than to page anyone on its own.
+author: Tony Kus
+date: 2026/07/20
+logsource:
+  service: falcon-edr
+  category: process
+detection:
+  selection:
+    file.signature.status: unsigned
+    process.executable|contains:
+      - /Downloads/
+      - \Downloads\
+  # Keys on the path, not the basename. A local Go build lands at
+  # .../go-buildNNNN/exe/main, so process.name is "main" and a basename filter
+  # silently never matches — which is exactly how it behaved before this comment.
+  filter_dev_tooling:
+    process.executable|contains:
+      - /go-build
+      - /cargo-
+      - \go-build
+  condition: selection and not filter_dev_tooling
+fields:
+  - host.name
+  - user.name
+  - process.executable
+falsepositives:
+  - Locally compiled tooling on engineering workstations
+  - Vendor utilities shipped without a signature
+level: low
+tags:
+  - attack.execution
+  - attack.t1204.002

@@ -19,7 +19,11 @@ from .audit import AuditLog
 from .corpus import LabelledAlert, generate
 from .gate import Capability, Gate, GateViolation
 from .models import ActionProposal, Alert
+from .notify import Escalation
+from .pipeline import DETECTIONS_DIR, Pipeline
+from .sigma import RuleEngine, load_ruleset
 from .triage import explain, rank, triage
+from .vulns import VulnerabilityStore
 
 ACT_TOOLS = ("isolate_host", "disable_account", "block_ip")
 
@@ -29,13 +33,35 @@ class AlertsmithService:
 
     def __init__(self, *, alerts: list[LabelledAlert] | None = None,
                  audit_path: str | Path = "var/audit.jsonl",
-                 gate: Gate | None = None):
+                 gate: Gate | None = None,
+                 vulns: VulnerabilityStore | None = None,
+                 escalation: Escalation | None = None):
         self._labelled = alerts if alerts is not None else generate()
         self._alerts: dict[str, Alert] = {la.alert.id: la.alert for la in self._labelled}
         self.audit = AuditLog(audit_path)
         self.gate = gate or Gate()
+        self.vulns = vulns or VulnerabilityStore()
+        self.escalation = escalation
+        self.rules = load_ruleset(DETECTIONS_DIR)
         self.executed: list[dict[str, Any]] = []
         self._register()
+
+    def ingest(self, source: str, docs: list[dict[str, Any]]) -> dict[str, Any]:
+        """Run raw documents through normalisation and the ruleset.
+
+        Not a registered tool. Ingest is something the pipeline does *to* the
+        service, not something the agent may trigger — an agent that can inject
+        its own log documents can manufacture any alert it wants to be asked
+        about.
+        """
+        result = Pipeline(RuleEngine(self.rules)).ingest(source, docs)
+        for alert in result.alerts:
+            self._alerts[alert.id] = alert
+        self.audit.record(actor="pipeline", tool="ingest", capability="system",
+                          arguments={"source": str(source), "documents": len(docs)},
+                          outcome=f"{len(result.alerts)} alerts, "
+                                  f"{len(result.parse_errors)} rejected")
+        return result.summary()
 
     # -- tool registration ------------------------------------------------
 
@@ -53,6 +79,12 @@ class AlertsmithService:
                    "Record a recommended action for a human to approve. Does not act.")
         g.register("list_proposals", Capability.READ, self._list_proposals,
                    "List proposals still awaiting a human decision.")
+        g.register("vulnerability_context", Capability.READ, self._vulnerability_context,
+                   "Vulnerability posture of the asset an alert fired on.")
+        g.register("exposure_report", Capability.READ, self._exposure_report,
+                   "Assets ranked by exploitable exposure, not by CVSS.")
+        g.register("list_detections", Capability.READ, self._list_detections,
+                   "The Sigma ruleset in force, with levels and documented false positives.")
         for name in ACT_TOOLS:
             g.register(name, Capability.ACT, self._make_act_handler(name),
                        f"Execute {name}. Requires an approved proposal and a human actor.")
@@ -93,10 +125,36 @@ class AlertsmithService:
             alert_ids=tuple(alert_ids or ()),
         )
         self.gate.propose(proposal)
-        return {**proposal.to_dict(), "status": "awaiting_human_approval"}
+        out = {**proposal.to_dict(), "status": "awaiting_human_approval"}
+
+        if self.escalation is not None:
+            first = self._alerts.get(proposal.alert_ids[0]) if proposal.alert_ids else None
+            out["escalation"] = self.escalation.escalate(
+                proposal,
+                triage=triage(first) if first else None,
+                vuln_context=self.vulns.context_for(first) if first else None,
+            )
+        return out
 
     def _list_proposals(self) -> list[dict[str, Any]]:
         return [p.to_dict() for p in self.gate.pending()]
+
+    def _vulnerability_context(self, alert_id: str) -> dict[str, Any]:
+        alert = self._alerts.get(alert_id)
+        if alert is None:
+            raise KeyError(f"no such alert: {alert_id}")
+        return self.vulns.context_for(alert)
+
+    def _exposure_report(self, limit: int = 20) -> list[dict[str, Any]]:
+        return self.vulns.exposure_report()[:limit]
+
+    def _list_detections(self) -> list[dict[str, Any]]:
+        return [
+            {"id": r.id, "title": r.title, "level": r.level,
+             "logsource": r.logsource, "tags": list(r.tags),
+             "falsepositives": list(r.falsepositives)}
+            for r in self.rules
+        ]
 
     # -- ACT handlers -----------------------------------------------------
 
@@ -181,6 +239,21 @@ def build_mcp_server(service: AlertsmithService | None = None):
     def list_proposals() -> list[dict[str, Any]]:
         """List proposals awaiting human approval."""
         return svc.call("list_proposals")
+
+    @app.tool()
+    def vulnerability_context(alert_id: str) -> dict[str, Any]:
+        """Vulnerability posture of the asset this alert fired on."""
+        return svc.call("vulnerability_context", alert_id=alert_id)
+
+    @app.tool()
+    def exposure_report(limit: int = 20) -> list[dict[str, Any]]:
+        """Assets ranked by exploitable exposure rather than by CVSS."""
+        return svc.call("exposure_report", limit=limit)
+
+    @app.tool()
+    def list_detections() -> list[dict[str, Any]]:
+        """The Sigma ruleset in force, with documented false positives."""
+        return svc.call("list_detections")
 
     return app, svc
 
