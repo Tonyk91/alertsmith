@@ -5,6 +5,11 @@ that can read all of it and cannot act on any of it.
 
 [![ci](https://github.com/Tonyk91/alertsmith/actions/workflows/ci.yml/badge.svg)](https://github.com/Tonyk91/alertsmith/actions/workflows/ci.yml)
 
+**[▸ Open the live demo](https://tonyk91.github.io/alertsmith/)** — pick an alert carrying a
+planted prompt injection, turn the agent loose on it, and watch the gate refuse every route to a
+containment action. Every number and every refusal message on that page is produced by running
+the real pipeline, not written by hand.
+
 ```
 raw logs ──▶ Go ingester ──▶ normalise ──▶ Sigma rules ──▶ triage ──▶ ┌─ agent (read only)
              Cloud Run       one schema     detections/    scoring    └─ gate ──▶ Slack ──▶ human ──▶ act
@@ -166,6 +171,12 @@ python -m evals.smoke_mcp      # asserts no ACT tool is reachable over MCP
 cd ingester && go test ./...   # 22 tests, including the cross-language contract
 ```
 
+Rebuild the demo page after any change to the pipeline:
+
+```bash
+python evals/gen_demo_data.py   # regenerates web/data.json and web/index.html
+```
+
 Live model pass against the injected corpus:
 
 ```bash
@@ -238,7 +249,8 @@ alertsmith/
   server.py     tool registration and the MCP surface
 detections/     8 Sigma rules with ATT&CK tags and documented false positives
 ingester/       Go service on Cloud Run: HTTP ingest, normalise, forward, retry
-evals/          seed sweep, MCP smoke test, cross-language contract generator
+evals/          seed sweep, MCP smoke test, contract and demo-data generators
+web/            self-contained demo page, rebuilt from the pipeline on every deploy
 terraform/      two Cloud Run services, least-privilege IAM, audit bucket
 ```
 
