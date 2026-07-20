@@ -163,7 +163,7 @@ pytest -q                      # 95 tests
 python evals/run_eval.py       # seed sweep across detections, triage and the gate
 python -m evals.smoke_mcp      # asserts no ACT tool is reachable over MCP
 
-cd ingester && go test ./...   # 18 tests, including the cross-language contract
+cd ingester && go test ./...   # 22 tests, including the cross-language contract
 ```
 
 Live model pass against the injected corpus:
